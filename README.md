@@ -44,6 +44,31 @@ The application supports Cash on Delivery and online payments through Razorpay T
 - Backend input validation.
 - Razorpay webhook signature verification.
 
+
+## Homepage Screenshots
+
+Explore the MyShop homepage:
+
+<details>
+<summary>View Homepage Screenshots</summary>
+
+### 1. Homepage – Hero Section
+![Homepage 1](screenshots/Home_Page_1.png)
+
+### 2. Shop by Category
+![Homepage 2](screenshots/Home_Page_2.png)
+
+### 3. Featured Products
+![Homepage 3](screenshots/Home_Page_3.png)
+
+### 4. Recently Added Products
+![Homepage 4](screenshots/Home_Page_4.png)
+
+### 5. Why Shop With Us
+![Homepage 5](screenshots/Home_Page_5.png)
+
+</details>
+
 ## Technologies Used
 
 **Frontend**
