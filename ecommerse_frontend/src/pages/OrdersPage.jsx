@@ -142,6 +142,30 @@ function OrdersPage() {
                                             {date}
                                         </p>
                                     </div>
+                                    <div>
+                                        <p className="order-label">
+                                            PAYMENT METHOD
+                                        </p>
+                                        <p className="order-date">
+                                            {
+                                                order.payment_method==="COD"
+                                                ?"Cash on delivery"
+                                                : order.payment_method==="ONLINE"
+                                                ? "Online payment"
+                                                : "Not available"
+                                            }
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <p className="order-label">
+                                            PAYMENT STATUS
+                                        </p>
+                                        <p className="order-date">
+                                            {
+                                                order.payment_status || "pending"
+                                            }
+                                        </p>
+                                    </div>
 
                                     <Link
                                         to={`/orders/${order.order_id}`}

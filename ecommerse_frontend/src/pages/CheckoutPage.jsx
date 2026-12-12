@@ -6,6 +6,22 @@ import { useNavigate, Link } from "react-router-dom";
 import apiFetch from "../utils/api";
 import "./CheckoutPage.css";
 
+
+function loadRazorpayScript()
+{
+    return new Promise((resolve) => {
+
+        const script = document.createElement("script");
+
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+
+        script.onload = () => resolve(true);
+
+        script.onerror = () => resolve(false);
+
+        document.body.appendChild(script);
+    });
+}
 function CheckoutPage() {
     const [formData, setFormData] = useState({
         name: "",
@@ -19,7 +35,7 @@ function CheckoutPage() {
 
     const [errors, setErrors] = useState({});
     const [submitting, setSubmitting] = useState(false);
-
+    const [paymentMethod, setPaymentMethod] = useState("COD");
     const { cart, setCart } = useContext(CartContext);
     const { logout } = useContext(AuthContext);
     const navigate = useNavigate();
@@ -36,69 +52,72 @@ function CheckoutPage() {
         setFormData({
             ...formData,
             [name]: value
-        });
+    });
+}
+async function handleSubmit(event) {
+    event.preventDefault();
+    if (cart.length === 0) {
+        alert("Your cart is empty");
+        return;
+    }
+    const newErrors = {};
+
+    if (!formData.name.trim()) {
+        newErrors.name = "Name is required";
     }
 
-    async function handleSubmit(event) {
-        event.preventDefault();
+    if (!formData.email.trim()) {
+        newErrors.email = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+        newErrors.email = "Enter a valid email address";
+    }
 
-        if (cart.length === 0) {
-            alert("Your cart is empty");
-            return;
-        }
+    if (!formData.phone.trim()) {
+        newErrors.phone = "Phone number is required";
+    } else if (!/^\d{10}$/.test(formData.phone)) {
+        newErrors.phone = "Enter a valid 10-digit phone number";
+    }
 
-        const newErrors = {};
+    if (!formData.address.trim()) {
+        newErrors.address = "Address is required";
+    }
 
-        if (!formData.name.trim()) {
-            newErrors.name = "Name is required";
-        }
+    if (!formData.city.trim()) {
+        newErrors.city = "City is required";
+    }
 
-        if (!formData.email.trim()) {
-            newErrors.email = "Email is required";
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-            newErrors.email = "Enter a valid email address";
-        }
+    if (!formData.state.trim()) {
+        newErrors.state = "State is required";
+    }
 
-        if (!formData.phone.trim()) {
-            newErrors.phone = "Phone number is required";
-        } else if (!/^\d{10}$/.test(formData.phone)) {
-            newErrors.phone = "Enter a valid 10-digit phone number";
-        }
+    if (!formData.pincode.trim()) {
+        newErrors.pincode = "PIN code is required";
+    } else if (!/^\d{6}$/.test(formData.pincode)) {
+        newErrors.pincode = "Enter a valid 6-digit PIN code";
+    }
 
-        if (!formData.address.trim()) {
-            newErrors.address = "Address is required";
-        }
+    setErrors(newErrors);
 
-        if (!formData.city.trim()) {
-            newErrors.city = "City is required";
-        }
+    if (Object.keys(newErrors).length > 0) {
+        return;
+    }
 
-        if (!formData.state.trim()) {
-            newErrors.state = "State is required";
-        }
+    try {
+        setSubmitting(true);
 
-        if (!formData.pincode.trim()) {
-            newErrors.pincode = "PIN code is required";
-        } else if (!/^\d{6}$/.test(formData.pincode)) {
-            newErrors.pincode = "Enter a valid 6-digit PIN code";
-        }
-
-        setErrors(newErrors);
-
-        if (Object.keys(newErrors).length > 0) {
-            return;
-        }
-
-        try {
-            setSubmitting(true);
-
+        // COD PAYMENT
+        if (paymentMethod === "COD") {
             const response = await apiFetch(
                 "http://localhost:5000/orders",
                 {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
-                    }
+                    },
+                    body: JSON.stringify({
+                        ...formData,
+                        payment_method: "COD"
+                    })
                 },
                 () => {
                     logout();
@@ -117,13 +136,130 @@ function CheckoutPage() {
             setCart([]);
             alert("Order placed successfully!");
             navigate("/orders");
-        } catch (err) {
-            console.error("PLACE ORDER ERROR:", err);
-            alert("Something went wrong. Please try again.");
-        } finally {
-            setSubmitting(false);
         }
+
+        // ONLINE PAYMENT
+        else {
+            const loaded = await loadRazorpayScript();
+
+            if (!loaded) {
+                alert("Unable to load Razorpay. Please try again.");
+                return;
+            }
+
+            const response = await apiFetch(
+                "http://localhost:5000/orders/create-online-order",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(formData)
+                },
+                () => {
+                    logout();
+                    setCart([]);
+                    navigate("/login");
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data.message || "Unable to create online order");
+                return;
+            }
+
+let paymentFlowHandled=false;
+const options = {
+    key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+    amount: data.razorpay_order.amount,
+    currency: data.razorpay_order.currency,
+    name: "MyShop",
+    description: "Online Shopping Payment",
+    order_id: data.razorpay_order.id,
+
+    modal:{
+        ondismiss: function(){
+            if(!paymentFlowHandled)
+            {
+                alert("Payment window closed. your order is still pending");
+            }
+        }
+    },
+
+    handler: async function (payment) {
+        paymentFlowHandled = true;
+        try {
+            const verifyResponse = await apiFetch(
+                "http://localhost:5000/orders/verify-payment",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        order_id: data.order_id,
+                        razorpay_order_id: payment.razorpay_order_id,
+                        razorpay_payment_id: payment.razorpay_payment_id,
+                        razorpay_signature: payment.razorpay_signature
+                    })
+                },
+                () => {
+                    logout();
+                    setCart([]);
+                    navigate("/login");
+                }
+            );
+
+            const verifyData = await verifyResponse.json();
+
+            if (!verifyResponse.ok) {
+                alert(verifyData.message || "Payment verification failed");
+                return;
+            }
+
+            setCart([]);
+            alert("Payment successful! Your order has been placed.");
+            navigate("/orders");
+
+        } catch (error) {
+            console.error("PAYMENT VERIFICATION ERROR:", error);
+            alert("Payment verification failed. Please contact support.");
+        }
+    },
+
+    prefill: {
+        name: formData.name,
+        email: formData.email,
+        contact: formData.phone
+    },
+
+    theme: {
+        color: "#3399cc"
     }
+};
+
+const razorpay = new window.Razorpay(options);
+
+razorpay.on("payment.failed", function (response) {
+    paymentFlowHandled = true;
+    console.error("PAYMENT FAILED:", response.error);
+    alert("Payment failed. Please try again.");
+});
+
+razorpay.open();
+
+        }
+
+    } catch (err) {
+        console.error("PLACE ORDER ERROR:", err);
+        alert("Something went wrong. Please try again.");
+    } finally {
+        setSubmitting(false);
+    }
+}
+
 
     return (
         <main className="checkout-page">
@@ -267,6 +403,38 @@ function CheckoutPage() {
                                         <p className="field-error">{errors.pincode}</p>
                                     )}
                                 </div>
+                            </div>
+
+                            <div className="payment-section">
+                                <h3>Choose Payment Method</h3>
+
+                                <label className="payment-option">
+                                    <input
+                                        type="radio"
+                                        name="paymentMethod"
+                                        value="COD"
+                                        checked={paymentMethod === "COD"}
+                                        onChange={(e) => setPaymentMethod(e.target.value)}
+                                    />
+                                    <span>
+                                        <strong>Cash on Delivery</strong>
+                                        <small>Pay cash when your order is delivered.</small>
+                                    </span>
+                                </label>
+
+                                <label className="payment-option">
+                                    <input
+                                        type="radio"
+                                        name="paymentMethod"
+                                        value="ONLINE"
+                                        checked={paymentMethod === "ONLINE"}
+                                        onChange={(e) => setPaymentMethod(e.target.value)}
+                                    />
+                                    <span>
+                                        <strong>Online Payment</strong>
+                                        <small>Pay online using UPI, cards or other supported methods.</small>
+                                    </span>
+                                </label>
                             </div>
 
                             <p className="checkout-form-note">
