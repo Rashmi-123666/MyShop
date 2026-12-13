@@ -31,7 +31,7 @@ The application supports Cash on Delivery and online payments through Razorpay T
 - Integrated Razorpay in Test Mode.
 - Online payment verification.
 - Razorpay webhook integration.
-- Automatic refund handling when sufficient product stock is unavailable after payment capture.
+- Automatic refund handling when the requested product stock is insufficient after payment capture.
 - Refund status tracking: Pending, Processed, and Failed.
 - Idempotency protection for refund requests.
 - Database transactions for safer order and payment processing.
@@ -141,6 +141,106 @@ The Admin Panel allows administrators to monitor store activity and manage produ
 
 ![All Categories](screenshots/Manage_Categories_2.png)
 
+## Project Architecture
+
+MyShop follows a client-server architecture. The React frontend communicates with the Node.js and Express backend through REST APIs. The backend interacts with the MySQL database to store and retrieve application data.
+
+Razorpay is integrated for online payments, while webhooks are used to process payment and refund events.
+
+### Architecture Diagram
+
+```mermaid
+flowchart TD
+    U["User / Admin"]
+    F["React 19 + Vite Frontend"]
+
+    subgraph B["Node.js + Express Backend"]
+        API["REST API Routes"]
+        WH["Webhook Endpoint"]
+    end
+
+    DB[("MySQL Database")]
+    R["Razorpay Payment Gateway"]
+
+    U --> F
+    F <-->|"Axios / HTTP Requests"| API
+    API <--> DB
+    API <-->|"Payment API"| R
+    R -->|"Payment / Refund Events"| WH
+    WH --> DB
+```
+## Database Design
+
+MyShop uses a MySQL relational database to store user information, product details, shopping cart items, orders, and payment information.
+
+The database consists of the following main tables:
+
+### 1. Users
+Stores registered user and admin account information.
+
+- `user_id` – Primary key
+- `name` – User's name
+- `email` – User's email address
+- `password` – Hashed password
+- `role` – User role (user/admin)
+
+### 2. Categories
+Stores product category information.
+
+- `category_id` – Primary key
+- `category_name` – Category name
+
+### 3. Products
+Stores product details and inventory information.
+
+- `product_id` – Primary key
+- `name` – Product name
+- `price` – Product price
+- `stock` – Available stock
+- `category_id` – Associated category
+- `image_url` – Product image URL
+
+### 4. Cart
+Stores products added to users' shopping carts.
+
+- `cart_id` – Primary key
+- `user_id` – Associated user
+- `product_id` – Associated product
+- `quantity` – Selected product quantity
+
+### 5. Orders
+Stores customer order details, payment information, and refund status.
+
+- `order_id` – Primary key
+- `user_id` – Associated user
+- `orderDate` – Order creation date
+- `status` – Order status
+- `payment_method` – Selected payment method
+- `payment_status` – Payment status
+- `total_amount` – Total order amount
+- `razorpay_order_id` – Razorpay order ID
+- `razorpay_payment_id` – Razorpay payment ID
+- `refund_status` – Refund status
+- `razorpay_refund_id` – Razorpay refund ID
+- `refund_idempotency_key` – Unique key used for refund request idempotency
+
+### 6. Order Items
+Stores individual products included in each order.
+
+- `item_id` – Primary key
+- `order_id` – Associated order
+- `product_id` – Associated product
+- `quantity` – Ordered quantity
+- `price` – Product price at the time of ordering
+
+### Table Relationships
+
+- One user can have multiple cart items.
+- One user can place multiple orders.
+- One category can contain multiple products.
+- One order can contain multiple order items.
+- A product can appear in multiple cart items and order items.
+
 ## Technologies Used
 
 **Frontend**
@@ -169,7 +269,7 @@ The Admin Panel allows administrators to monitor store activity and manage produ
 ## Project Structure
 
 ```text
-ecommerce-project/
+MyShop/
 ├── backend/
 │   ├── config/
 │   ├── controllers/
