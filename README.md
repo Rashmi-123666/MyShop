@@ -115,6 +115,32 @@ The Orders page allows users to view their purchase history, track order status,
 
 ![Order Details Page](screenshots/Orders_Page_2.png)
 
+## Admin Dashboard & Management Screenshots
+
+The Admin Panel allows administrators to monitor store activity and manage products, categories and customer orders.
+
+### 1. Admin Dashboard
+
+![Admin Dashboard](screenshots/Admin_Dashboard_1.png)
+
+### 2. Manage Orders
+
+![Manage Orders](screenshots/Manage_Orders_1.png)
+
+![Manage Orders – Additional View](screenshots/Manage_Orders_2.png)
+
+### 3. Manage Products
+
+![Add New Product](screenshots/Manage_Products_1.png)
+
+![Product Inventory](screenshots/Manage_Products_2.png)
+
+### 4. Manage Categories
+
+![Add New Category](screenshots/Manage_Categories_1.png)
+
+![All Categories](screenshots/Manage_Categories_2.png)
+
 ## Technologies Used
 
 **Frontend**
