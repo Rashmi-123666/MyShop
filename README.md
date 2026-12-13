@@ -87,6 +87,22 @@ The Cart page allows users to review selected products, update quantities and ch
 
 ![Cart Page](screenshots/Cart_Page_1.png)
 
+## Checkout Page Screenshots
+
+The Checkout page allows users to enter delivery details, choose a payment method and review their order before placing it.
+
+### 1. Customer Details
+
+![Checkout Page 1](screenshots/Checkout_Page_1.png)
+
+### 2. Payment Method
+
+![Checkout Page 2](screenshots/Checkout_Page_2.png)
+
+### 3. Order Summary
+
+![Checkout Page 3](screenshots/Checkout_Page_3.png)
+
 ## Technologies Used
 
 **Frontend**
