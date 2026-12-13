@@ -103,6 +103,18 @@ The Checkout page allows users to enter delivery details, choose a payment metho
 
 ![Checkout Page 3](screenshots/Checkout_Page_3.png)
 
+## Orders Page Screenshots
+
+The Orders page allows users to view their purchase history, track order status, check payment status and view individual order details.
+
+### 1. My Orders – Order History
+
+![My Orders Page](screenshots/Orders_Page_1.png)
+
+### 2. Order Details
+
+![Order Details Page](screenshots/Orders_Page_2.png)
+
 ## Technologies Used
 
 **Frontend**
