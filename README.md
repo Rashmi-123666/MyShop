@@ -66,7 +66,7 @@ Explore the MyShop homepage:
 
 ### 5. Why Shop With Us
 ![Homepage 5](screenshots/Home_Page_5.png)
-
+</details>
 
 ## Products Page Screenshots
 
@@ -81,7 +81,11 @@ The Products page allows users to search, filter, sort and browse products.
 ### 3. Product Listing – Part 2
 ![Products Page 3](screenshots/Products_Page_3.png)
 
-</details>
+## Cart Page Screenshot
+
+The Cart page allows users to review selected products, update quantities and check the total amount before checkout.
+
+![Cart Page](screenshots/Cart_Page_1.png)
 
 ## Technologies Used
 

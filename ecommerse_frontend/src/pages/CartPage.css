@@ -4,13 +4,14 @@
     min-height: 70vh;
     margin: 0 auto;
     padding: 40px 24px 60px;
-    color: #172554;
+    color: #02195e;
 }
 
 .cart-title {
     margin: 0 0 30px;
     font-size: 32px;
     font-weight: 800;
+    color: #2563eb;
 }
 
 .cart-layout {
