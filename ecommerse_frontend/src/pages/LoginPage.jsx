@@ -2,6 +2,7 @@
 import { useState, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
+import apiFetch from "../utils/api";
 import "./AuthPages.css";
 
 function LoginPage() {
@@ -63,7 +64,7 @@ function LoginPage() {
         try {
             setLoading(true);
 
-            const response = await fetch(
+            const response = await apiFetch(
                 "http://localhost:5000/users/login",
                 {
                     method: "POST",

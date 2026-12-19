@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import apiFetch from "../utils/api";
 import "./AuthPages.css";
 
 function RegisterPage() {
@@ -54,7 +55,7 @@ function RegisterPage() {
         try {
             setLoading(true);
 
-            const response = await fetch(
+            const response = await apiFetch(
                 "http://localhost:5000/users/register",
                 {
                     method: "POST",

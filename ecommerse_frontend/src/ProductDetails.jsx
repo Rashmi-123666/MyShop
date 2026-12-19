@@ -16,7 +16,7 @@ function ProductDetails()
     async  function getProduct()
     {
         try{
-            const response=await fetch(
+            const response=await apiFetch(
                 "http://localhost:5000/products"
             );
 

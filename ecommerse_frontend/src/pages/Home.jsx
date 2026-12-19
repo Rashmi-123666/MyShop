@@ -1,9 +1,8 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import apiFetch from "../utils/api";
 import "./Home.css";
-
-const API_URL = "http://localhost:5000";
 
 const categoryIcons = {
     Electronics: "💻",
@@ -25,9 +24,9 @@ function Home() {
         const fetchHomeData = async () => {
             try {
                 const [categoryResponse, productResponse] =
-                    await Promise.all([
-                        fetch(`${API_URL}/categories`),
-                        fetch(`${API_URL}/products`)
+                  await Promise.all([
+                    apiFetch("http://localhost:5000/categories"),
+                    apiFetch("http://localhost:5000/products")
                     ]);
 
                 if (!categoryResponse.ok || !productResponse.ok) {

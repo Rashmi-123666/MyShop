@@ -1,118 +1,114 @@
-import { useState,useEffect } from "react";
+
+import { useState, useEffect } from "react";
 import ProductCard from "./components/ProductCard";
 import Cart from "./components/Cart";
+import apiFetch from "./utils/api";
 
-function Products(props)
-{
-    const [products,setProducts]=useState([]);
-    const [loading,setLoading]=useState(true);
-    const [error,setError]=useState("");
-    
+function Products(props) {
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    async function getProducts()
-    {
-        try{
-            const response=await fetch("http://localhost:5000/products");
-            if(!response.ok)
-            {
+    async function getProducts() {
+        try {
+            const response = await apiFetch("http://localhost:5000/products");
+
+            if (!response.ok) {
                 throw new Error("failed to fetch products");
             }
-            const data=await response.json();
-            setProducts(data.products)
-       
+
+            const data = await response.json();
+            setProducts(data.products);
         }
-        catch(err)
-        {
+        catch (err) {
             setError("Failed to fetch products");
         }
-        finally{
+        finally {
             setLoading(false);
         }
     }
 
-     useEffect(()=>{
-          getProducts()  
-        },[]);
-    
-    if(error)
-    {
+    useEffect(() => {
+        getProducts();
+    }, []);
+
+    if (error) {
         return <h2>{error}</h2>;
     }
-    function addToCart(product)
-    {
-        const existingProduct=props.cart.find(
-            item=> item.product.product_id===product.product_id
+
+    function addToCart(product) {
+        const existingProduct = props.cart.find(
+            item => item.product.product_id === product.product_id
         );
 
-        if(existingProduct)
-        {
-            alert("product alraedy exist check in cart")
+        if (existingProduct) {
+            alert("product alraedy exist check in cart");
         }
-        else{
+        else {
             props.setCart([
                 ...props.cart,
                 {
-                    product:product,
-                    quantity:1
+                    product: product,
+                    quantity: 1
                 }
             ]);
         }
-
     }
 
-    function increaseQuantity(product)
-    {
-        const updatedCart=props.cart.map(
-            item=>item.product.product_id===product.product_id?
-            {
-                ...item,
-                quantity:item.quantity+1
-            }:item
+    function increaseQuantity(product) {
+        const updatedCart = props.cart.map(
+            item => item.product.product_id === product.product_id ?
+                {
+                    ...item,
+                    quantity: item.quantity + 1
+                } : item
         );
+
         props.setCart(updatedCart);
     }
 
-    function decreaseQuantity(product)
-    {
-        const updatedCart=props.cart.map(
-            item=>item.product.product_id===product.product_id?
-            {
-                ...item,
-                quantity:item.quantity-1
-            }:item
-        ).
-        filter(item=>item.quantity>0);
+    function decreaseQuantity(product) {
+        const updatedCart = props.cart.map(
+            item => item.product.product_id === product.product_id ?
+                {
+                    ...item,
+                    quantity: item.quantity - 1
+                } : item
+        )
+        .filter(item => item.quantity > 0);
+
         props.setCart(updatedCart);
     }
 
-    function removeFromCart(productId)
-    {
-        const updatedCart=props.cart.filter(
-            item=>item.product.product_id !==productId
+    function removeFromCart(productId) {
+        const updatedCart = props.cart.filter(
+            item => item.product.product_id !== productId
         );
+
         props.setCart(updatedCart);
     }
-    if(loading)
-    {
-        return <h2>loading products</h2>
+
+    if (loading) {
+        return <h2>loading products</h2>;
     }
-    
 
     const totalPrice = props.cart.reduce(
-    (total, item) => total + item.product.price *  item.quantity ,
-    0
+        (total, item) => total + item.product.price * item.quantity,
+        0
     );
-    return(
-            <>
-            
+
+    return (
+        <>
             <h2>Products</h2>
-                {products.map(product=>(
-                    <ProductCard
-                        key={product.product_id}
-                        product={product}
-                        addToCart={addToCart}
-                    />
-                ))}
+
+            {products.map(product => (
+                <ProductCard
+                    key={product.product_id}
+                    product={product}
+                    addToCart={addToCart}
+                />
+            ))}
+
             <Cart
                 cart={props.cart}
                 increaseQuantity={increaseQuantity}
@@ -120,9 +116,8 @@ function Products(props)
                 removeFromCart={removeFromCart}
                 totalPrice={totalPrice}
             />
-            
-            </>
-        )
+        </>
+    );
 }
 
 export default Products;
