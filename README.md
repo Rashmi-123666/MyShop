@@ -1,6 +1,11 @@
 # MyShop – Full-Stack E-Commerce Website
 
-MyShop is a full-stack e-commerce web application built using React, Node.js, Express.js, and MySQL. It allows customers to browse products, search and filter items, manage their shopping carts, and place orders. It also includes an admin dashboard for managing products, categories, and customer orders.
+Live Demo: https://my-shop-psi-ten.vercel.app/
+
+GitHub Repository: https://github.com/Rashmi-123666/MyShop
+
+
+MyShop is a full-stack e-commerce web application built using React, Node.js, Express.js, and a MySQL-compatible database. It allows customers to browse products, search and filter items, manage their shopping carts, and place orders. It also includes an admin dashboard for managing products, categories, and customer orders.
 
 The application supports Cash on Delivery and online payments through Razorpay Test Mode.
 
@@ -159,11 +164,11 @@ flowchart TD
         WH["Webhook Endpoint"]
     end
 
-    DB[("MySQL Database")]
+    DB[("MySQL / TiDB Cloud")]
     R["Razorpay Payment Gateway"]
 
     U --> F
-    F <-->|"Axios / HTTP Requests"| API
+    F <-->|"Fetch API / HTTP Requests"| API
     API <--> DB
     API <-->|"Payment API"| R
     R -->|"Payment / Refund Events"| WH
@@ -243,7 +248,7 @@ Stores individual products included in each order.
 
 ## Technologies Used
 
-**Frontend**
+### Frontend
 - React.js
 - JavaScript
 - HTML5
@@ -251,21 +256,27 @@ Stores individual products included in each order.
 - Vite
 - React Router
 
-**Backend**
+### Backend
 - Node.js
 - Express.js
 
-**Database**
+### Database
 - MySQL
+- TiDB Cloud (MySQL-compatible cloud database)
 
-**Payment Gateway**
+### Payment Integration
 - Razorpay (Test Mode)
 
-**Development Tools**
-- Visual Studio Code
-- Git and GitHub
-- Postman
+### Deployment & Hosting
+- Vercel – Frontend Hosting
+- Render – Backend Hosting
+- TiDB Cloud – Database Hosting
 
+### Development Tools
+- Visual Studio Code
+- Postman
+- Git
+- GitHub
 ## Project Structure
 
 ```text
@@ -309,16 +320,19 @@ Create a `.env` file inside the backend folder and configure the environment var
 Example:
 
 ```env
-DB_HOST=your_database_host
-DB_USER=your_database_user
-DB_PASSWORD=your_database_password
-DB_NAME=your_database_name
+DB_MODE=tidb
+TIDB_HOST=your_tidb_host
+TIDB_PORT=4000
+TIDB_USER=your_tidb_user
+TIDB_PASSWORD=your_tidb_password
+TIDB_NAME=myshop
+
 JWT_SECRET=your_jwt_secret
 PORT=5000
 
-RAZORPAY_KEY_ID=your_razorpay_key_id
-RAZORPAY_KEY_SECRET=your_razorpay_key_secret
-RAZORPAY_WEBHOOK_SECRET=your_webhook_secret
+RAZORPAY_KEY_ID=your_razorpay_test_key_id
+RAZORPAY_KEY_SECRET=your_razorpay_test_key_secret
+RAZORPAY_WEBHOOK_SECRET=your_razorpay_test_webhook_secret
 ```
 
 Use your actual database configuration and keep all secret values private.
@@ -337,6 +351,14 @@ Open a new terminal and navigate to the frontend folder:
 cd ecommerse_frontend
 npm install
 ```
+Create a `.env` file inside the `ecommerse_frontend` folder.
+
+Example:
+
+```env
+VITE_API_URL=http://localhost:5000
+VITE_RAZORPAY_KEY_ID=your_razorpay_test_key_id
+```
 
 Start the frontend development server:
 
@@ -344,23 +366,36 @@ Start the frontend development server:
 npm run dev
 ```
 
-### 4. Database Setup
 
-- Create the MySQL database.
-- Configure the database connection using the backend environment variables.
-- Create the required tables using your project database schema.
+## 4. Database Setup
+
+MyShop uses TiDB Cloud, a MySQL-compatible relational database.
+
+- Create a TiDB Cloud database.
+- Configure the database connection using the backend environment variables provided above.
+- Ensure that all required tables are created according to the project database schema.
+
+The deployed application uses TiDB Cloud for database hosting.
 
 ### 5. Payment Testing
 
-Razorpay is integrated in Test Mode. Use Razorpay's test credentials and test payment methods to verify online payment functionality.
+MyShop integrates Razorpay in Test Mode for demonstrating online payment functionality.
+
+- Test credentials are used to simulate online payments.
+- No real money is deducted during testing.
+- Payment verification and webhook handling are implemented.
+- Refund processing can also be tested using the Razorpay Test Mode integration.
+
+This allows users to explore the payment workflow without making actual financial transactions.
 
 ## Future Improvements
-- Deploy the application online.
+- Improve application performance and scalability.
 - Improve the user interface and responsiveness.
 - Add product reviews and ratings.
 - Introduce additional features for customers and administrators.
 
+
 ## Author
 
-Developed as a full-stack e-commerce project using React.js, Node.js, Express.js, and MySQL.
+Developed as a full-stack e-commerce project using React.js, Node.js, Express.js, and a MySQL-compatible database.
 **GitHub Repository:** https://github.com/Rashmi-123666/MyShop
