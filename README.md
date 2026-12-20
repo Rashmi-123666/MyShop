@@ -148,7 +148,7 @@ The Admin Panel allows administrators to monitor store activity and manage produ
 
 ## Project Architecture
 
-MyShop follows a client-server architecture. The React frontend communicates with the Node.js and Express backend through REST APIs. The backend interacts with the MySQL database to store and retrieve application data.
+MyShop follows a client-server architecture. The React frontend communicates with the Node.js and Express backend through REST APIs. The backend interacts with the MySQL-compatible TiDB Cloud database to store and retrieve application data.
 
 Razorpay is integrated for online payments, while webhooks are used to process payment and refund events.
 
@@ -176,7 +176,7 @@ flowchart TD
 ```
 ## Database Design
 
-MyShop uses a MySQL relational database to store user information, product details, shopping cart items, orders, and payment information.
+MyShop uses a MySQL-compatible relational database to store user information, product details, shopping cart items, orders, and payment information.
 
 The database consists of the following main tables:
 
@@ -367,7 +367,7 @@ npm run dev
 ```
 
 
-## 4. Database Setup
+### 4. Database Setup
 
 MyShop uses TiDB Cloud, a MySQL-compatible relational database.
 
